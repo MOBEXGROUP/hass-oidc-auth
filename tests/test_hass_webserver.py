@@ -625,6 +625,26 @@ async def test_welcome_mobile_device_code_generation_failure(
 
 
 @pytest.mark.asyncio
+async def test_welcome_mobile_offers_login_in_this_browser(
+    hass: HomeAssistant, hass_client: ClientSessionGenerator
+):
+    """Mobile welcome should show the device code and a button to log in right here."""
+    await setup(hass)
+
+    client = await hass_client()
+    redirect_uri = create_redirect_uri(MOBILE_CLIENT_ID, get_test_origin(client))
+    encoded = encode_redirect_uri(redirect_uri)
+    resp = await client.get(
+        f"/auth/oidc/welcome?redirect_uri={encoded}",
+        allow_redirects=False,
+    )
+    assert resp.status == 200
+    text = await resp.text()
+    assert 'id="device-code"' in text
+    assert 'id="mobile-login-button" href="/auth/oidc/redirect"' in text
+
+
+@pytest.mark.asyncio
 async def test_welcome_shows_alternative_sign_in_link_when_other_providers_exist(
     hass: HomeAssistant, hass_client: ClientSessionGenerator
 ):

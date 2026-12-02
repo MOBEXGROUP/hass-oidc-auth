@@ -32,6 +32,14 @@
             <div aria-live="polite">
                 <div id="device-waiting" class="mt-4">
                     {% call ui.alert('info') %}{{ t('welcome.device_wait_hint') }}{% endcall %}
+                    {# Inside device-waiting, so it hides once another browser linked the code or it expired #}
+                    <a id="mobile-login-button" href="/auth/oidc/redirect" class="
+                        mt-6 inline-flex items-center justify-center w-full h-10 px-4 bg-primary text-white font-medium leading-none rounded-full
+                        transition-colors duration-150 ease-out hover:bg-primary-hover
+                        focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus
+                    ">
+                        {{ t('welcome.login_with', name=name) }}
+                    </a>
                 </div>
                 {# Replaces the steps and the code, so the change can't be missed #}
                 <div id="device-linked" class="py-4 text-center" hidden>

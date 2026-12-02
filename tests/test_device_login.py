@@ -331,6 +331,24 @@ async def test_confirm_token_works_once(hass: HomeAssistant, hass_client_no_auth
     assert await start_first_login(phone) == "form:init"
 
 
+async def test_app_signs_in_with_the_button_on_its_code_page(
+    hass: HomeAssistant, hass_client_no_auth
+):
+    """The login button on the code page signs the app in, without a second browser."""
+    phone = await hass_client_no_auth()
+    await show_code(phone)
+    assert await start_first_login(phone) == "form:init"
+
+    callback = await log_in(hass, phone)
+    assert callback.status == 302
+    location = callback.headers["Location"]
+    assert "/auth/authorize?" in location
+    assert f"client_id={MOBILE_CLIENT_ID}" in location
+    assert "skip_oidc_redirect=true" in location
+
+    assert await start_first_login(phone) == "create_entry"
+
+
 async def test_app_shows_where_to_enter_its_code(hass_client_no_auth):
     """The app shows the full address of the code page as text, and its code."""
     phone = await hass_client_no_auth()
